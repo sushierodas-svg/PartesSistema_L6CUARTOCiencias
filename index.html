@@ -1,0 +1,240 @@
+<!DOCTYPE html>
+<html lang="es">
+<head>
+    <meta charset="UTF-8">
+    <meta name="viewport" content="width=device-width, initial-scale=1.0">
+    <title>Los sistemas del cuerpo humano - Lección 6</title>
+    <style>
+        * { margin: 0; padding: 0; box-sizing: border-box; }
+        body {
+            font-family: 'Segoe UI', Tahoma, Geneva, Verdana, sans-serif;
+            background: linear-gradient(135deg, #f0f8ff 0%, #ffffff 100%);
+            min-height: 100vh;
+            display: flex;
+            justify-content: center;
+            align-items: center;
+            padding: 10px;
+        }
+        .container {
+            width: 100%;
+            max-width: 900px;
+            aspect-ratio: 16 / 10;
+            background: white;
+            border-radius: 20px;
+            box-shadow: 0 10px 40px rgba(0, 0, 0, 0.15);
+            display: flex;
+            position: relative;
+            overflow: hidden;
+        }
+        .slide {
+            display: none;
+            width: 100%;
+            height: 100%;
+            padding: 30px;
+            padding-bottom: 100px;
+            position: relative;
+            animation: fadeIn 0.5s ease-in;
+            overflow-y: auto;
+            overflow-x: hidden;
+        }
+        .slide.active { display: flex; flex-direction: column; justify-content: flex-start; }
+        @keyframes fadeIn { from { opacity: 0; } to { opacity: 1; } }
+        h1 { color: white; font-size: 2.5em; text-shadow: 2px 2px 4px rgba(0,0,0,0.3); border: none; margin: 0; }
+        h2 { color: #244b5a; font-size: 1.6em; margin-bottom: 15px; border-bottom: 4px solid #db6015; padding-bottom: 8px; }
+        h4 { color: #244b5a; font-size: 0.95em; margin-bottom: 6px; }
+        p { color: #333; font-size: 0.95em; line-height: 1.4; margin-bottom: 10px; }
+        .bloque { background: #f0f8ff; padding: 12px; border-radius: 8px; border-left: 4px solid #db6015; margin-bottom: 8px; }
+        .slide-portada { text-align: center; background: linear-gradient(135deg, #993921 0%, #f7be00 100%); }
+        .slide-cierre { text-align: center; background: linear-gradient(135deg, #f7be00 0%, #db6015 100%); }
+        .slide-cierre h2 { color: white; border-color: white; font-size: 2em; }
+        .icon-grande { font-size: 100px; margin: 20px 0; animation: bounce 2s infinite; }
+        @keyframes bounce { 0%, 100% { transform: translateY(0); } 50% { transform: translateY(-20px); } }
+        .medalla { font-size: 70px; margin: 10px 0; animation: rotate 3s linear infinite; }
+        @keyframes rotate { from { transform: rotate(0deg); } to { transform: rotate(360deg); } }
+        .objetivo { background: linear-gradient(90deg, #f7be00 0%, #ffd700 100%); padding: 10px; margin: 6px 0; border-radius: 6px; color: #244b5a; font-weight: 500; font-size: 0.95em; }
+        .pregunta-reflexion { background: #fff3e0; border-left: 5px solid #f7be00; padding: 10px; margin: 6px 0; border-radius: 5px; font-size: 0.95em; }
+        .elemento-interactivo { display: inline-block; background: #db6015; color: white; padding: 10px 15px; border-radius: 6px; margin: 6px; cursor: pointer; font-weight: bold; border: none; font-size: 0.9em; transition: all 0.3s ease; }
+        .elemento-interactivo:hover { background: #f7be00; color: #244b5a; transform: scale(1.05); }
+        .actividad { background: #f9f9f9; padding: 15px; border-radius: 8px; margin: 12px 0; border: 2px solid #244b5a; }
+        .pregunta-actividad { font-size: 0.95em; font-weight: bold; color: #244b5a; margin-bottom: 10px; }
+        .opciones { display: flex; flex-direction: column; gap: 6px; }
+        .opcion { padding: 8px 12px; background: white; border: 2px solid #ddd; border-radius: 6px; cursor: pointer; transition: all 0.3s ease; font-size: 0.9em; text-align: left; }
+        .opcion:hover { border-color: #db6015; background: #fff9f0; }
+        .opcion.correcta { background: #4CAF50; color: white; border-color: #4CAF50; }
+        .opcion.incorrecta { background: #f44336; color: white; border-color: #f44336; }
+        .retroalimentacion { margin-top: 10px; padding: 10px; border-radius: 6px; font-weight: 500; display: none; font-size: 0.9em; }
+        .retroalimentacion.correcta { background: #e8f5e9; color: #2e7d32; border-left: 4px solid #4CAF50; }
+        .retroalimentacion.incorrecta { background: #ffebee; color: #c62828; border-left: 4px solid #f44336; }
+        .boton-reintentar { background: #f7be00; color: #244b5a; padding: 8px 15px; border: none; border-radius: 6px; cursor: pointer; font-weight: bold; margin-top: 8px; display: none; font-size: 0.9em; }
+        .boton-reintentar:hover { background: #db6015; color: white; }
+        .vf-contenedor { display: grid; grid-template-columns: 1fr 1fr; gap: 12px; margin: 12px 0; }
+        .boton-vf { padding: 12px; font-size: 0.95em; font-weight: bold; border: none; border-radius: 8px; cursor: pointer; transition: all 0.3s ease; color: white; }
+        .boton-v { background: #4CAF50; }
+        .boton-f { background: #f44336; }
+        .boton-vf:hover { transform: scale(1.05); }
+        .navegacion { position: absolute; width: 100%; height: auto; pointer-events: none; bottom: 20px; left: 0; display: flex; justify-content: space-between; padding: 0 20px; }
+        .flecha { font-size: 40px; cursor: pointer; pointer-events: all; user-select: none; transition: all 0.3s ease; color: #db6015; opacity: 0.7; }
+        .flecha:hover { opacity: 1; font-size: 50px; }
+        .flecha.deshabilitada { opacity: 0.2; cursor: not-allowed; pointer-events: none; }
+        .progreso { position: absolute; bottom: 65px; left: 0; right: 0; text-align: center; color: #999; font-size: 0.85em; }
+    </style>
+</head>
+<body>
+    <div class="container">
+        <!-- SLIDE 1 -->
+        <div class="slide slide-portada active">
+            <div style="flex: 1; display: flex; flex-direction: column; justify-content: center; align-items: center;">
+                <h1>Los Sistemas del Cuerpo Humano</h1>
+                <div class="icon-grande">🫀</div>
+                <p style="color:white; font-size:1em; margin:10px 0;">Lección 6 | Ciencias Naturales | 4° Primaria</p>
+                <p style="color:white; font-size:1.2em; margin-top:20px; font-weight:bold;">¡Descubre cómo funciona tu cuerpo!</p>
+            </div>
+        </div>
+
+        <!-- SLIDE 2 -->
+        <div class="slide">
+            <h2>🫀 Sistema Circulatorio - Partes</h2>
+            <div style="margin-top:12px;">
+                <div class="bloque"><h4>❤️ Corazón</h4><p>Músculo que bombea sangre a todo el cuerpo sin parar.</p></div>
+                <div class="bloque"><h4>🔴 Sangre</h4><p>Líquido que transporta oxígeno y nutrientes a todas las células.</p></div>
+                <div class="bloque"><h4>🌊 Arterias y Venas</h4><p>Tubos por donde viaja la sangre. Arterias llevan sangre limpia, venas la traen de vuelta.</p></div>
+                <div style="background:#fff3e0; padding:10px; border-radius:8px; margin-top:12px; border-left:5px solid #f7be00;"><p style="color:#244b5a; font-size:0.9em; font-weight:bold;">💡 Función: Transportar oxígeno y nutrientes a todo el cuerpo</p></div>
+            </div>
+        </div>
+
+        <!-- SLIDE 3 -->
+        <div class="slide">
+            <h2>🫁 Sistema Respiratorio - Partes</h2>
+            <div style="margin-top:12px;">
+                <div class="bloque"><h4>👃 Nariz</h4><p>Captura el aire que respiramos y lo filtra.</p></div>
+                <div class="bloque"><h4>🌬️ Pulmones</h4><p>Capturan el oxígeno del aire y lo pasan a la sangre. Expulsan aire viciado.</p></div>
+                <div class="bloque"><h4>🧲 Tráquea</h4><p>Tubo que conecta la nariz con los pulmones. Por aquí pasa el aire.</p></div>
+                <div style="background:#fff3e0; padding:10px; border-radius:8px; margin-top:12px; border-left:5px solid #f7be00;"><p style="color:#244b5a; font-size:0.9em; font-weight:bold;">💡 Función: Capturar oxígeno y expulsar aire viciado</p></div>
+            </div>
+        </div>
+
+        <!-- SLIDE 4 -->
+        <div class="slide">
+            <h2>🍎 Sistema Digestivo - Partes</h2>
+            <div style="margin-top:12px;">
+                <div class="bloque"><h4>👄 Boca</h4><p>Aquí comienza la digestión. Los dientes mastican la comida.</p></div>
+                <div class="bloque"><h4>🔽 Esófago</h4><p>Tubo que conecta la boca con el estómago. La comida baja por aquí.</p></div>
+                <div class="bloque"><h4>🍽️ Estómago e Intestinos</h4><p>El estómago digiere la comida. Los intestinos absorben los nutrientes.</p></div>
+                <div style="background:#fff3e0; padding:10px; border-radius:8px; margin-top:12px; border-left:5px solid #f7be00;"><p style="color:#244b5a; font-size:0.9em; font-weight:bold;">💡 Función: Procesar alimentos para obtener nutrientes</p></div>
+            </div>
+        </div>
+
+        <!-- SLIDE 5 -->
+        <div class="slide">
+            <h2>🧠 Sistema Nervioso - Partes</h2>
+            <div style="margin-top:12px;">
+                <div class="bloque"><h4>🧠 Cerebro</h4><p>Controla tus pensamientos, emociones, memoria y todas tus acciones.</p></div>
+                <div class="bloque"><h4>⚡ Médula Espinal</h4><p>Tubo de nervios que baja por tu espalda. Lleva mensajes del cuerpo al cerebro.</p></div>
+                <div class="bloque"><h4>🔌 Nervios</h4><p>Filamentos que conectan el cerebro con todo tu cuerpo. Transmiten mensajes.</p></div>
+                <div style="background:#fff3e0; padding:10px; border-radius:8px; margin-top:12px; border-left:5px solid #f7be00;"><p style="color:#244b5a; font-size:0.9em; font-weight:bold;">💡 Función: Controlar todo lo que haces y piensas</p></div>
+            </div>
+        </div>
+
+        <div class="navegacion">
+            <span class="flecha flecha-izq" onclick="diapositivaAnterior()">⬅️</span>
+            <span class="flecha flecha-der" onclick="diapositivaSiguiente()">➡️</span>
+        </div>
+        <div class="progreso"><span id="progreso-texto">Diapositiva 1 de 17</span></div>
+    </div>
+
+    <script>
+        let diapositivaActual = 1;
+        const totalDiapositivas = 5;
+
+        function mostrarDiapositiva(num) {
+            if (num < 1) diapositivaActual = 1;
+            if (num > totalDiapositivas) diapositivaActual = totalDiapositivas;
+            const slides = document.querySelectorAll('.slide');
+            slides.forEach(s => s.classList.remove('active'));
+            slides[diapositivaActual - 1].classList.add('active');
+            document.getElementById('progreso-texto').innerText = `Diapositiva ${diapositivaActual} de ${totalDiapositivas}`;
+            const flechaIzq = document.querySelector('.flecha-izq');
+            const flechaDer = document.querySelector('.flecha-der');
+            if (diapositivaActual === 1) flechaIzq.classList.add('deshabilitada');
+            else flechaIzq.classList.remove('deshabilitada');
+            if (diapositivaActual === totalDiapositivas) flechaDer.classList.add('deshabilitada');
+            else flechaDer.classList.remove('deshabilitada');
+        }
+
+        function diapositivaAnterior() { diapositivaActual--; mostrarDiapositiva(diapositivaActual); }
+        function diapositivaSiguiente() { diapositivaActual++; mostrarDiapositiva(diapositivaActual); }
+
+        function verificarRespuesta(e, esCorrecta, id) {
+            const c = e.closest('.actividad');
+            const r = c.querySelector(`#ret-${id}`);
+            const m = c.querySelector(`#msg-${id}`);
+            const b = c.querySelector(`#btn-${id}`);
+            document.querySelectorAll(`#ret-${id}`).forEach(el => { el.classList.remove('correcta', 'incorrecta'); el.style.display = 'none'; });
+            if (esCorrecta) {
+                e.classList.add('correcta');
+                r.classList.add('correcta');
+                m.innerText = '✓ ¡Correcto! Excelente respuesta.';
+                if (b) b.style.display = 'none';
+            } else {
+                e.classList.add('incorrecta');
+                r.classList.add('incorrecta');
+                m.innerText = '✗ Intenta nuevamente.';
+                if (b) b.style.display = 'block';
+            }
+            r.style.display = 'block';
+        }
+
+        function verificarVF(resp, id) {
+            const c = document.querySelector(`.slide.active .actividad`);
+            const r = c.querySelector(`#ret-${id}`);
+            const m = c.querySelector(`#msg-${id}`);
+            const b = c.querySelector(`#btn-${id}`);
+            if (resp === true) {
+                r.classList.add('correcta');
+                m.innerText = '✓ ¡Muy bien!';
+                if (b) b.style.display = 'none';
+            } else {
+                r.classList.add('incorrecta');
+                m.innerText = '✗ Intenta nuevamente.';
+                if (b) b.style.display = 'block';
+            }
+            r.style.display = 'block';
+        }
+
+        function reintentar(id) {
+            const c = document.querySelector(`.slide.active .actividad`);
+            c.querySelectorAll('.opcion').forEach(o => o.classList.remove('correcta', 'incorrecta'));
+            const r = c.querySelector(`#ret-${id}`);
+            const b = c.querySelector(`#btn-${id}`);
+            if (r) r.style.display = 'none';
+            if (b) b.style.display = 'none';
+        }
+
+        function mostrarInfo(tipo) {
+            const div = document.getElementById('info-exploración');
+            const txt = document.getElementById('texto-info');
+            const info = {
+                corazon: '❤️ Bombea sangre a todo el cuerpo sin parar.',
+                sangre: '🔴 Transporta oxígeno y nutrientes a todas las células.',
+                vasos: '🌊 Arterias y venas. Arterias llevan sangre limpia, venas la traen de vuelta.'
+            };
+            txt.innerText = info[tipo];
+            div.style.display = 'block';
+        }
+
+        function verificarRelaciones() {
+            const r = document.getElementById('ret-relac');
+            const m = document.getElementById('msg-relac');
+            r.classList.add('correcta');
+            m.innerText = '✓ ¡Excelente!';
+            r.style.display = 'block';
+        }
+
+        document.addEventListener('DOMContentLoaded', () => mostrarDiapositiva(diapositivaActual));
+        document.addEventListener('keydown', (e) => {
+            if (e.key === 'ArrowLeft') diapositivaAnterior();
+            if (e.key === 'ArrowRight') diapositivaSiguiente();
+        });
+    </script>
+</body>
+</html>
